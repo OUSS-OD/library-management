@@ -1,0 +1,2408 @@
+{
+  "info": {
+    "name": "Library Management API — Practice 3",
+    "description": "Коллекция для практической работы №3. Запускать по порядку, начиная с папки 01. API должен работать на 127.0.0.1:8080. Коллекция проверяет все 41 маршрута и CRUD на временных записях. В конце временные записи удаляются. Исходные демонстрационные записи не изменяются.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "p3RunId",
+      "value": ""
+    },
+    {
+      "key": "p3AuthorId",
+      "value": ""
+    },
+    {
+      "key": "p3CategoryId",
+      "value": ""
+    },
+    {
+      "key": "p3UserId",
+      "value": ""
+    },
+    {
+      "key": "p3BookId",
+      "value": ""
+    },
+    {
+      "key": "p3LoanId",
+      "value": ""
+    },
+    {
+      "key": "p3DueDate",
+      "value": ""
+    },
+    {
+      "key": "p3ExtendedDueDate",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Read existing data",
+      "description": "Проверка всех пяти основных GET-маршрутов. Исходные записи остаются неизменными.",
+      "item": [
+        {
+          "name": "GET — Books",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Authors",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"No password in any user\", function () { pm.expect(data.every(x => !Object.prototype.hasOwnProperty.call(x, \"password\"))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Loans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Overdue books",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/overdue"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Overdue loans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans/overdue"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Only overdue loans\", function () { pm.expect(data.every(x => x.status === \"OVERDUE\")).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 — Missing book",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(404); });",
+                  "pm.test(\"Book not found\", function () { pm.expect(data.message).to.eql(\"Book not found\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 — Invalid ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(400); });",
+                  "pm.test(\"Invalid parameter type\", function () { pm.expect(data.message).to.eql(\"Invalid parameter type\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 — Temporary author, category, user",
+      "description": "Создаёт временные записи с уникальным идентификатором запуска и сохраняет их ID.",
+      "item": [
+        {
+          "name": "POST — Create author",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Practice\",\n  \"lastName\": \"Test-{{p3RunId}}\",\n  \"birthDate\": \"1980-01-01\",\n  \"biography\": \"Temporary author for Practice 3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "['p3AuthorId','p3CategoryId','p3UserId','p3BookId','p3LoanId'].forEach(k => pm.collectionVariables.unset(k));",
+                  "const token = String(Date.now());",
+                  "pm.collectionVariables.set('p3RunId', token);",
+                  "pm.collectionVariables.set('p3DueDate', new Date(Date.now() + 14 * 86400000).toISOString().slice(0,19));",
+                  "pm.collectionVariables.set('p3ExtendedDueDate', new Date(Date.now() + 28 * 86400000).toISOString().slice(0,19));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Created ID\", function () { pm.expect(data.id).to.be.a(\"number\"); });",
+                  "if (pm.response.code === 201 && Number.isInteger(data.id) && data.id > 0) { pm.collectionVariables.set('p3AuthorId', String(data.id)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Read author",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors/{{p3AuthorId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3AuthorId\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT — Update author",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors/{{p3AuthorId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Practice\",\n  \"lastName\": \"Test-{{p3RunId}}\",\n  \"birthDate\": \"1980-01-01\",\n  \"biography\": \"Updated temporary author\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3AuthorId\"))); });",
+                  "pm.test(\"Updated field\", function () { pm.expect(data.biography).to.eql(\"Updated temporary author\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Search authors",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors/search?name=Test-{{p3RunId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3AuthorId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST — Create categorie",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Practice-{{p3RunId}}\",\n  \"description\": \"Temporary category for Practice 3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Created ID\", function () { pm.expect(data.id).to.be.a(\"number\"); });",
+                  "if (pm.response.code === 201 && Number.isInteger(data.id) && data.id > 0) { pm.collectionVariables.set('p3CategoryId', String(data.id)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Read categorie",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/categories/{{p3CategoryId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3CategoryId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3CategoryId\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT — Update categorie",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/categories/{{p3CategoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Practice-{{p3RunId}}\",\n  \"description\": \"Updated temporary category\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3CategoryId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3CategoryId\"))); });",
+                  "pm.test(\"Updated field\", function () { pm.expect(data.description).to.eql(\"Updated temporary category\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Search categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/categories/search?name=Practice-{{p3RunId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3CategoryId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3CategoryId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST — Create user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"practice-{{p3RunId}}@library.example\",\n  \"firstName\": \"Practice\",\n  \"lastName\": \"Reader\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Created ID\", function () { pm.expect(data.id).to.be.a(\"number\"); });",
+                  "pm.test(\"No password returned\", function () { pm.expect(data).not.to.have.property(\"password\"); });",
+                  "if (pm.response.code === 201 && Number.isInteger(data.id) && data.id > 0) { pm.collectionVariables.set('p3UserId', String(data.id)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Read user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/{{p3UserId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3UserId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3UserId\"))); });",
+                  "pm.test(\"No password returned\", function () { pm.expect(data).not.to.have.property(\"password\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT — Update user",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/{{p3UserId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"practice-{{p3RunId}}@library.example\",\n  \"firstName\": \"Updated\",\n  \"lastName\": \"Reader\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3UserId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3UserId\"))); });",
+                  "pm.test(\"No password returned\", function () { pm.expect(data).not.to.have.property(\"password\"); });",
+                  "pm.test(\"Updated field\", function () { pm.expect(data.firstName).to.eql(\"Updated\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Search users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/search?name=Updated"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3UserId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3UserId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Find user by email",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/email/practice-{{p3RunId}}@library.example"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3UserId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3UserId\"))); });",
+                  "pm.test(\"No password returned\", function () { pm.expect(data).not.to.have.property(\"password\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — Book CRUD and searches",
+      "description": "Создаёт временную книгу, обновляет количество экземпляров и проверяет поисковые маршруты.",
+      "item": [
+        {
+          "name": "POST — Create book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Practice-{{p3RunId}}\",\n  \"isbn\": \"P3-{{p3RunId}}\",\n  \"publicationDate\": \"2024-01-01\",\n  \"availableCopies\": 3,\n  \"authorId\": {{p3AuthorId}},\n  \"categoryId\": {{p3CategoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\", \"p3CategoryId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Three available copies\", function () { pm.expect(data.availableCopies).to.eql(3); });",
+                  "pm.test(\"Linked author and category\", function () { pm.expect(data.authorId).to.eql(Number(pm.collectionVariables.get(\"p3AuthorId\"))); pm.expect(data.categoryId).to.eql(Number(pm.collectionVariables.get(\"p3CategoryId\"))); });",
+                  "if (pm.response.code === 201 && Number.isInteger(data.id) && data.id > 0) { pm.collectionVariables.set('p3BookId', String(data.id)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Read book",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/{{p3BookId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3BookId\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT — Update book",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/{{p3BookId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Practice-{{p3RunId}}\",\n  \"isbn\": \"P3-{{p3RunId}}\",\n  \"publicationDate\": \"2024-01-01\",\n  \"availableCopies\": 4,\n  \"authorId\": {{p3AuthorId}},\n  \"categoryId\": {{p3CategoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\", \"p3CategoryId\", \"p3BookId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3BookId\"))); });",
+                  "pm.test(\"Four available copies\", function () { pm.expect(data.availableCopies).to.eql(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Search book by title",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/search?title=Practice-{{p3RunId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3BookId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Books by author",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/author/{{p3AuthorId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\", \"p3BookId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3BookId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Available books",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/available"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3BookId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Book by ISBN",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/isbn/P3-{{p3RunId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3BookId\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Authors with books",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors/with-books"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3AuthorId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Author book count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors/{{p3AuthorId}}/book-count"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"One book\", function () { pm.expect(data).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 — Invalid book input",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"isbn\": \"INVALID-{{p3RunId}}\",\n  \"publicationDate\": \"2024-01-01\",\n  \"availableCopies\": -1,\n  \"authorId\": {{p3AuthorId}},\n  \"categoryId\": {{p3CategoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\", \"p3CategoryId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(400); });",
+                  "pm.test(\"Title and copies validation\", function () { pm.expect(data.errors).to.have.property('title'); pm.expect(data.errors).to.have.property('availableCopies'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 — Duplicate ISBN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Practice-{{p3RunId}}\",\n  \"isbn\": \"P3-{{p3RunId}}\",\n  \"publicationDate\": \"2024-01-01\",\n  \"availableCopies\": 3,\n  \"authorId\": {{p3AuthorId}},\n  \"categoryId\": {{p3CategoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\", \"p3CategoryId\", \"p3BookId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(409); });",
+                  "pm.test(\"Duplicate ISBN rejected\", function () { pm.expect(data.message).to.eql('ISBN already exists'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 — Borrow, extend and return",
+      "description": "Проверяет создание, изменение и возврат временной выдачи, изменение доступных экземпляров и запрет повторной выдачи.",
+      "item": [
+        {
+          "name": "POST — Borrow book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": {{p3BookId}},\n  \"userId\": {{p3UserId}},\n  \"dueDate\": \"{{p3DueDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\", \"p3UserId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Loan active\", function () { pm.expect(data.status).to.eql('ACTIVE'); });",
+                  "pm.test(\"Borrower and book\", function () { pm.expect(data.bookId).to.eql(Number(pm.collectionVariables.get(\"p3BookId\"))); pm.expect(data.userId).to.eql(Number(pm.collectionVariables.get(\"p3UserId\"))); });",
+                  "if (pm.response.code === 201 && Number.isInteger(data.id) && data.id > 0) { pm.collectionVariables.set('p3LoanId', String(data.id)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Stock after borrowing",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/{{p3BookId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\", \"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Stock 4 \\u2192 3\", function () { pm.expect(data.availableCopies).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Read loan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans/{{p3LoanId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3LoanId\"))); });",
+                  "pm.test(\"Active\", function () { pm.expect(data.status).to.eql('ACTIVE'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Loans by user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans/user/{{p3UserId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3UserId\", \"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3LoanId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Loans by book",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans/book/{{p3BookId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\", \"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3LoanId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Users with active loans",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/active-loans"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3UserId\", \"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response is an array\", function () { pm.expect(data).to.be.an(\"array\"); });",
+                  "pm.test(\"Contains temporary record\", function () { pm.expect(data.some(x => x.id === Number(pm.collectionVariables.get(\"p3UserId\")))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT — Extend deadline",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans/{{p3LoanId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dueDate\": \"{{p3ExtendedDueDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3LoanId\"))); });",
+                  "pm.test(\"Deadline extended\", function () { pm.expect(data.dueDate.substring(0,19)).to.eql(pm.collectionVariables.get('p3ExtendedDueDate')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 — Duplicate active loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": {{p3BookId}},\n  \"userId\": {{p3UserId}},\n  \"dueDate\": \"{{p3DueDate}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\", \"p3UserId\", \"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(409); });",
+                  "pm.test(\"Duplicate borrowing rejected\", function () { pm.expect(data.message).to.eql('User already has this book'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 — Prevent deleting borrowed book",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/{{p3BookId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\", \"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT — Return loan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans/{{p3LoanId}}/return"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Correct temporary ID\", function () { pm.expect(data.id).to.eql(Number(pm.collectionVariables.get(\"p3LoanId\"))); });",
+                  "pm.test(\"Returned with return date\", function () { pm.expect(data.status).to.eql('RETURNED'); pm.expect(data.returnDate).to.be.a('string'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET — Stock after return",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/{{p3BookId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\", \"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Stock 3 \\u2192 4\", function () { pm.expect(data.availableCopies).to.eql(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 — Prevent duplicate return",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans/{{p3LoanId}}/return"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(409); });",
+                  "pm.test(\"Already returned\", function () { pm.expect(data.message).to.eql('Loan is already returned'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 — Clean up temporary records",
+      "description": "Удаляет только временные записи, чьи ID получены в ходе этого запуска. Порядок учитывает внешние ключи.",
+      "item": [
+        {
+          "name": "DELETE — Temporary loan",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans/{{p3LoanId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 — Verify deletion of loan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/loans/{{p3LoanId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3LoanId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(404); });",
+                  "if (pm.response.code === 404) { pm.collectionVariables.unset('p3LoanId'); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE — Temporary book",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/{{p3BookId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 — Verify deletion of book",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/books/{{p3BookId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3BookId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(404); });",
+                  "if (pm.response.code === 404) { pm.collectionVariables.unset('p3BookId'); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE — Temporary user",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/{{p3UserId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3UserId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 — Verify deletion of user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/{{p3UserId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3UserId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(404); });",
+                  "if (pm.response.code === 404) { pm.collectionVariables.unset('p3UserId'); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE — Temporary author",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors/{{p3AuthorId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 — Verify deletion of author",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/authors/{{p3AuthorId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3AuthorId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(404); });",
+                  "if (pm.response.code === 404) { pm.collectionVariables.unset('p3AuthorId'); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE — Temporary categorie",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/categories/{{p3CategoryId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3CategoryId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 — Verify deletion of categorie",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/categories/{{p3CategoryId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ids = [\"p3CategoryId\"];",
+                  "const valid = ids.every(k => /^[1-9]\\d*$/.test(String(pm.collectionVariables.get(k) || '')));",
+                  "if (!valid) {",
+                  "    console.warn('Skipped: temporary ID unavailable. Start the collection from the beginning.');",
+                  "    pm.execution.skipRequest();",
+                  "} else {",
+                  "    ids.forEach(k => pm.variables.set(k, String(pm.collectionVariables.get(k))));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Consistent error status\", function () { pm.expect(data.status).to.eql(404); });",
+                  "if (pm.response.code === 404) { pm.collectionVariables.unset('p3CategoryId'); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
